@@ -7,8 +7,6 @@ reference tree):
 ```
 images/                        Docker base images referenced by any Dockerfile
 node_modules/                  installed deps
-to_delete/
-  <release>                    paths that release deleted, one per line (all releases)
 repository/
   config.json
   <repository>/                git-tracked source
@@ -51,22 +49,6 @@ The `repos` key is the **project name** from the git remote (`git remote get-url
 basename minus `.git`), not the local directory name — so a folder renamed/cloned under a
 different name still keys on the actual repo. Falls back to the directory name if there's
 no `origin` remote (local-only repos).
-
-## to_delete
-
-A pack is extracted **on top of** the previous one, so a file dropped from the repo would
-otherwise live on forever in the unpacked tree. `to_delete/` is the delete list: paths
-repo-relative, exactly as they sit under `repository/<repository>/`.
-
-**Every pack carries the whole history, not just its own deletions** — one file per release
-tag reachable from HEAD (`git diff --name-only --diff-filter=D <prev tag> <tag>`, oldest
-first), plus one named for the version being packed covering the last tag → working tree.
-So a consumer extracting onto a tree several releases old still learns about every path
-that has gone since, and re-extracting an old pack can't resurrect one.
-
-Releases that deleted nothing get no file; no tags at all → the folder ships empty. A file
-added *and* deleted between two releases never appears — neither end of that diff has it,
-which is what we want, not a gap. Tag-per-file, snapshot diffs: not a walk of every commit.
 
 ## whitening.json
 
